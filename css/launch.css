@@ -1,0 +1,436 @@
+/* ==========================================================================
+   WDPCS Ceremonial Website Inauguration Stage
+   Theatrical Velvet Curtains, Spotlight & Brand Reveal
+   ========================================================================== */
+
+:root {
+  --stage-bg: #050d1a;
+  --stage-navy: #0a192f;
+  --velvet-dark: #2c040c;
+  --velvet-base: #5b0c1c;
+  --velvet-mid: #7b1429;
+  --velvet-highlight: #9b2239;
+  --gold-deep: #b57c16;
+  --gold-main: #dfa233;
+  --gold-light: #f6dc9c;
+  --text-ivory: #f8fafc;
+  --text-muted: #cbd5e1;
+  --font-heading: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --curtain-duration: 3000ms;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background-color: var(--stage-bg);
+  color: var(--text-ivory);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Full-screen symmetrical stage */
+.ceremony-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(22, 56, 99, 0.42) 0%, rgba(10, 25, 47, 0.88) 55%, #040914 100%);
+}
+
+/* Subtle architectural stage vignette & top spotlight */
+.stage-spotlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 35%, rgba(223, 162, 51, 0.14) 0%, rgba(223, 162, 51, 0.03) 36%, transparent 65%);
+}
+
+/* ==========================================================================
+   Brand Reveal (Behind Curtains)
+   ========================================================================== */
+.brand-reveal {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  max-width: min(90vw, 960px);
+  opacity: 0;
+  transform: scale(0.95);
+  transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1), transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.ceremony-stage.is-revealing .brand-reveal {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.ceremony-stage.is-fading-out .brand-reveal {
+  opacity: 0;
+  transform: scale(1.02);
+  transition: opacity 600ms ease-in, transform 600ms ease-in;
+}
+
+.brand-logo-frame {
+  width: clamp(96px, 14vw, 172px);
+  height: clamp(96px, 14vw, 172px);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.98);
+  border: 2.5px solid var(--gold-main);
+  padding: clamp(10px, 1.4vw, 18px);
+  box-shadow:
+    0 0 0 8px rgba(223, 162, 51, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: clamp(1.1rem, 2.4vh, 2rem);
+}
+
+.brand-logo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.brand-reveal-eyebrow {
+  font-family: var(--font-heading);
+  font-size: clamp(0.75rem, 1.1vw, 0.95rem);
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 0.65rem;
+}
+
+.brand-reveal-name {
+  font-family: var(--font-heading);
+  font-size: clamp(1.45rem, 3.2vw, 2.85rem);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  margin: 0 0 0.75rem;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.brand-reveal-reg {
+  color: var(--gold-main);
+}
+
+.brand-reveal-divider {
+  width: clamp(72px, 10vw, 120px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+  margin: 0.25rem auto 1rem;
+}
+
+.brand-reveal-tagline {
+  font-size: clamp(0.95rem, 1.6vw, 1.35rem);
+  font-weight: 500;
+  color: var(--text-muted);
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+/* ==========================================================================
+   Realistic Burgundy-Red Velvet Curtains
+   ========================================================================== */
+.curtain-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  overflow: hidden;
+}
+
+.curtain-panel {
+  position: relative;
+  width: 50.5%;
+  height: 100%;
+  flex-shrink: 0;
+  will-change: transform;
+  transition: transform var(--curtain-duration) cubic-bezier(0.25, 0.8, 0.25, 1);
+  background-color: var(--velvet-base);
+  /* Multi-layered vertical velvet pleats + specular sheen + deep fold shadows */
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(15, 2, 5, 0.55) 0%,
+      rgba(0, 0, 0, 0.06) 24%,
+      rgba(0, 0, 0, 0.14) 76%,
+      rgba(12, 2, 4, 0.72) 100%
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--velvet-dark) 0px,
+      var(--velvet-base) 16px,
+      var(--velvet-highlight) 32px,
+      var(--velvet-mid) 48px,
+      var(--velvet-dark) 68px
+    );
+  box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65);
+}
+
+/* Subtle velvet nap texture */
+.curtain-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255, 220, 220, 0.04) 0px,
+    transparent 2px,
+    rgba(0, 0, 0, 0.18) 28px,
+    transparent 52px
+  );
+  mix-blend-mode: overlay;
+}
+
+/* Inner meeting edge golden ornamental trim */
+.curtain-left {
+  transform-origin: left center;
+  border-right: 3px solid rgba(223, 162, 51, 0.75);
+  box-shadow:
+    inset -24px 0 40px rgba(0, 0, 0, 0.55),
+    6px 0 28px rgba(0, 0, 0, 0.65);
+}
+
+.curtain-right {
+  margin-left: -1%;
+  transform-origin: right center;
+  border-left: 3px solid rgba(223, 162, 51, 0.75);
+  box-shadow:
+    inset 24px 0 40px rgba(0, 0, 0, 0.55),
+    -6px 0 28px rgba(0, 0, 0, 0.65);
+}
+
+/* Golden bottom hem fringe */
+.curtain-panel::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(6px, 1vh, 11px);
+  background: linear-gradient(90deg, var(--gold-deep), var(--gold-light), var(--gold-main), var(--gold-deep));
+  opacity: 0.9;
+}
+
+/* Open state: curtains glide smoothly toward opposite sides */
+.ceremony-stage.curtains-open .curtain-left {
+  transform: translateX(-96%) scaleX(0.86);
+}
+
+.ceremony-stage.curtains-open .curtain-right {
+  transform: translateX(96%) scaleX(0.86);
+}
+
+/* Top Theatrical Valance / Pelmet with Golden Trim */
+.curtain-valance {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(32px, 5.5vh, 62px);
+  z-index: 15;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #27030a 0%, #4b0917 78%, #220309 100%);
+  border-bottom: 3px solid var(--gold-main);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72);
+}
+
+/* ==========================================================================
+   Inauguration Overlay (Title + Golden Launch Website Button)
+   ========================================================================== */
+.launch-overlay {
+  position: relative;
+  z-index: 20;
+  text-align: center;
+  padding: clamp(1.5rem, 3.5vw, 3.25rem) clamp(1.25rem, 4vw, 3.5rem);
+  max-width: min(92vw, 760px);
+  border-radius: 20px;
+  background: radial-gradient(circle at center, rgba(16, 4, 8, 0.72) 0%, rgba(12, 3, 6, 0.45) 100%);
+  border: 1px solid rgba(223, 162, 51, 0.36);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  transition: opacity 600ms ease-out, transform 600ms ease-out;
+}
+
+.ceremony-stage.is-launching .launch-overlay {
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+}
+
+.ceremony-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-heading);
+  font-size: clamp(0.7rem, 1vw, 0.88rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  padding: 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 162, 51, 0.48);
+  background: rgba(223, 162, 51, 0.1);
+  margin-bottom: clamp(1rem, 2vh, 1.5rem);
+}
+
+.launch-heading {
+  font-family: var(--font-heading);
+  font-size: clamp(2rem, 4.8vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: #ffffff;
+  margin: 0 0 0.65rem;
+  letter-spacing: -0.01em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.launch-subtitle {
+  font-size: clamp(1rem, 1.8vw, 1.45rem);
+  font-weight: 400;
+  color: var(--gold-light);
+  margin: 0 0 clamp(1.5rem, 3.2vh, 2.35rem);
+  letter-spacing: 0.03em;
+}
+
+.launch-society-label {
+  font-size: clamp(0.8rem, 1.1vw, 0.98rem);
+  color: var(--text-muted);
+  margin: 0 0 clamp(1.25rem, 2.6vh, 1.85rem);
+  line-height: 1.5;
+}
+
+/* Prominent Golden Launch Website Button */
+.launch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(0.95rem, 1.6vh, 1.2rem) clamp(2rem, 3.5vw, 3rem);
+  min-height: 54px;
+  border: 2px solid var(--gold-light);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #f3cf7a 0%, #dfa233 52%, #b87b14 100%);
+  color: #1a0d02;
+  font-family: var(--font-heading);
+  font-size: clamp(1rem, 1.45vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 6px rgba(223, 162, 51, 0.16),
+    0 14px 36px rgba(0, 0, 0, 0.55);
+  transition: transform 180ms ease, box-shadow 200ms ease, filter 180ms ease;
+}
+
+.launch-btn:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  filter: brightness(1.06);
+  box-shadow:
+    0 0 0 8px rgba(223, 162, 51, 0.25),
+    0 18px 44px rgba(0, 0, 0, 0.65);
+}
+
+.launch-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.99);
+}
+
+.launch-btn:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 4px;
+}
+
+.launch-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.launch-btn-icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* Fallback direct link for accessibility / rehearsal / no-JS */
+.launch-fallback-row {
+  margin-top: clamp(1.1rem, 2vh, 1.5rem);
+  font-size: clamp(0.75rem, 0.95vw, 0.875rem);
+}
+
+.launch-fallback-link {
+  color: rgba(248, 250, 252, 0.72);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 150ms ease;
+}
+
+.launch-fallback-link:hover,
+.launch-fallback-link:focus-visible {
+  color: var(--gold-light);
+}
+
+/* ==========================================================================
+   Reduced Motion Accessibility
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .curtain-panel {
+    transition: opacity 500ms ease;
+  }
+
+  .ceremony-stage.curtains-open .curtain-left,
+  .ceremony-stage.curtains-open .curtain-right {
+    transform: none;
+    opacity: 0;
+  }
+
+  .brand-reveal,
+  .launch-overlay {
+    transition: opacity 400ms ease;
+    transform: none !important;
+  }
+}
+
+/* Small mobile adjustments */
+@media (max-width: 480px) {
+  .launch-overlay {
+    padding: 1.4rem 1.15rem;
+    border-radius: 16px;
+  }
+
+  .launch-btn {
+    width: 100%;
+    padding: 0.9rem 1.4rem;
+  }
+}
