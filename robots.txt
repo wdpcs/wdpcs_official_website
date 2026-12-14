@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /launch.html
 
 Sitemap: https://wdpcs.github.io/wdpcs_official_website/sitemap.xml

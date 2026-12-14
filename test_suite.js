@@ -585,29 +585,6 @@ assert(faqHtml.includes('10. Where can I obtain the Santhwanam application forms
   assert(contactFormHtml.includes(`value="${opt}"`), `contact.html Enquiry Type includes "${opt}"`);
 });
 
-// 12. CEREMONIAL LAUNCH PAGE (launch.html) VERIFICATION
-console.log('\n--- 12. Ceremonial Website Launch Page Verification ---');
-assert(fs.existsSync(path.join(ROOT_DIR, 'launch.html')), 'launch.html exists');
-assert(fs.existsSync(path.join(ROOT_DIR, 'css/launch.css')), 'css/launch.css exists');
-assert(fs.existsSync(path.join(ROOT_DIR, 'js/launch.js')), 'js/launch.js exists');
-
-const launchHtml = fs.readFileSync(path.join(ROOT_DIR, 'launch.html'), 'utf-8');
-const launchCss = fs.readFileSync(path.join(ROOT_DIR, 'css/launch.css'), 'utf-8');
-const launchJs = fs.readFileSync(path.join(ROOT_DIR, 'js/launch.js'), 'utf-8');
-
-assert(launchHtml.includes('Official Website Launch'), 'launch.html contains "Official Website Launch" heading');
-assert(launchHtml.includes('A new chapter begins here.'), 'launch.html contains "A new chapter begins here." subtitle');
-assert(launchHtml.includes('Launch Website'), 'launch.html contains golden "Launch Website" button');
-assert(launchHtml.includes('assets/images/society-logo.svg'), 'launch.html reuses existing WDPCS logo');
-assert(launchHtml.includes('Serving Kerala Police Personnel in Wayanad District'), 'launch.html reuses existing tagline');
-assert(launchHtml.includes('<a href="index.html"'), 'launch.html includes fallback link to index.html');
-assert(launchHtml.includes('noindex, nofollow'), 'launch.html blocks search engine indexing');
-assert(robotsContent.includes('Disallow: /launch.html'), 'robots.txt disallows /launch.html');
-assert(!sitemapContent.includes('launch.html'), 'sitemap.xml excludes launch.html');
-assert(!fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf-8').includes('launch.html'), 'index.html does not expose launch.html to regular visitors');
-assert(launchCss.includes('prefers-reduced-motion: reduce'), 'css/launch.css supports reduced-motion accessibility');
-assert(launchJs.includes("launchBtn.addEventListener('click', runCeremony)"), 'js/launch.js starts animation only on manual click');
-
 console.log('\n==================================================');
 console.log(`TEST SUMMARY: ${passedTests}/${totalTests} tests passed (${failedTests} failures)`);
 console.log('==================================================');
