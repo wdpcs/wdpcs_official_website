@@ -1,39 +1,111 @@
-# WDPCS Dividend Information Centre – Office Staff & Deployment Guide
+# WDPCS Dividend Information System – Architecture, Supabase Migration & Operations Guide
 
-## 1. Annual Dividend Update Procedure (Office Staff)
-1. Sign in to the independent **WDPCS Website Administration Portal** (`/login.html` or `/admin/dividend`).
-2. Open **Dividend Management** from the sidebar.
-3. Select the target Financial Year (or click **+ New Financial Year** to add a new year such as `2026–2027`).
-4. Click **Download Excel Template (.xlsx)** to obtain the standard formatted template.
-   - Mandatory columns: `Member Number` (formatted as Text `@` to preserve leading zeros), `Member Name`, `Dividend Amount`.
-   - Optional column: `Financial Year`.
-   - Do not use Excel formulas in data cells; enter static values only.
-5. Under **Upload & Stage Dividend Excel (.xlsx)**, select the `.xlsx` file and click **Upload & Validate**.
-6. Review the **Import Preview**:
-   - Check total records, valid records, invalid records, duplicate records, and total declared dividend amount.
-   - If any blocking errors appear, download the **Errors CSV** report, fix the Excel file, and re-upload. Publishing is disabled while errors exist.
-7. Once valid, check the replacement confirmation (if updating an existing year) and click **Confirm & Publish Dataset**.
-8. Use **Financial Year & Declaration Settings** to update the announcement dates, optional dividend percentage, **Enable Homepage Announcement Card**, or **Enable Public Dividend Enquiry**.
+## 1. Architecture Overview
+- **Public Frontend**: Static HTML/CSS/JS hosted on **GitHub Pages** (`https://www.wdpcs.in`).
+- **Production Backend**: **Supabase**
+  - **Database**: Supabase PostgreSQL (`supabase/migrations/20270101000000_dividend_schema.sql`)
+  - **Authentication**: Supabase Auth + explicit role verification in `public.dividend_admin_roles`
+  - **API Layer**: Supabase Edge Functions (`dividend-declaration`, `dividend-search`, `dividend-import`, `dividend-publish`, `dividend-rollback`, `dividend-admin`)
+  - **Admin UI (Production)**: `https://www.wdpcs.in/admin-dividend.html` (`noindex, nofollow, noarchive`, unlinked from public navigation)
+- **Local Development Backend**: `cms-portal/` (Node.js ≥ 24 + Express 5 + `node:sqlite`) at `http://127.0.0.1:4000`, paired with `node server.js` at `http://localhost:8080`.
 
-## 2. Rollback & Backup / Restoration
-- Every published import is retained in **Import History & Rollback**. If an incorrect sheet was published, click **Restore** next to the previous `Archived` import to roll back atomically.
-- Database and media backups can be created/downloaded from **Settings & Backups** or via `npm run backup` inside `cms-portal/`.
+---
 
-## 3. Environment Variables & Production Deployment
-In `cms-portal/.env` (never commit `.env` to GitHub):
-- `NODE_ENV=production`
-- `SESSION_SECRET` (minimum 32 random characters)
-- `CSRF_SECRET` (minimum 32 random characters)
-- `COOKIE_SECURE=true`
-- `ADMIN_BASE_URL=https://admin.wdpcs.in`
-- `PUBLIC_SITE_ORIGINS=https://www.wdpcs.in`
+## 2. Supabase Free-Tier Limitations
+- **Project Pausing**: Free-tier Supabase projects pause automatically after **7 days of inactivity**. Resume from the Supabase Dashboard or upgrade to Pro if continuous 24/7 availability is required.
+- **Database Storage**: 500 MB PostgreSQL storage (2,403 dividend records use < 5 MB).
+- **Edge Functions**: Subject to free-tier invocation and CPU/memory limits (2,403-row `.xlsx` files fit comfortably within 5 MB upload and Edge Function memory limits).
+- **Backups**: Automated daily backups are only included on paid plans; free-tier projects should export manual backups via `pg_dump` or the Admin Portal before/after each annual upload.
 
-In `js/cms-config.js` on the public website, set `apiBaseUrl` to the deployed HTTPS backend URL (e.g. `https://api.wdpcs.in`).
+---
 
-## 4. Security Verification Checklist
-- [x] Excel files and `wdpcs_cms.sqlite` are stored strictly in gitignored `cms-portal/storage/`, never in public website folders.
-- [x] No public bulk JSON, autocomplete, or unauthenticated database read of `dividend_records` exists.
-- [x] Public `/api/public/dividend/search` requires exact server-side match of normalized `memberName` + `memberNumber` + `financialYear`, returns `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow, noarchive`, and enforces rate limiting + progressive verification challenge.
-- [x] All monetary values are stored in integer paise (`dividend_amount_paise`) and formatted fixed-precision strings (`dividend_amount`).
-- [x] All administrative actions are recorded in immutable `dividend_audit_logs` and `audit_logs`.
-- [x] **Pre-Production Advisory**: Membership number + name verification is a basic protection mechanism. If membership numbers are publicly known or easily predictable, enable registered-mobile OTP verification before production release.
+## 3. Step-by-Step Production Deployment Procedure
+
+### Step 1: Create Supabase Project
+1. Sign in to https://supabase.com/dashboard and create a new project in your preferred region (e.g. Mumbai `ap-south-1`).
+2. Note your **Project Reference (`YOUR_PROJECT_REF`)**, **Project URL**, and **Publishable (anon) key** from **Project Settings → API**. Never expose the `service_role` key in frontend code.
+
+### Step 2: Install Supabase CLI & Link Project
+```powershell
+npm install -g supabase
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+```
+
+### Step 3: Deploy SQL Migration & RLS Policies
+```powershell
+supabase db push
+```
+Verify in the Supabase SQL Editor that `dividend_declarations`, `dividend_imports`, `dividend_records`, `dividend_audit_logs`, `dividend_admin_roles`, and `dividend_rate_limits` exist with RLS enabled.
+
+### Step 4: Set Edge Function Secrets
+```powershell
+supabase secrets set DIVIDEND_CHALLENGE_SECRET="replace-with-random-64-char-hex-secret"
+```
+(`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically into Edge Functions by Supabase.)
+
+### Step 5: Deploy Edge Functions
+```powershell
+supabase functions deploy dividend-declaration --no-verify-jwt
+supabase functions deploy dividend-search --no-verify-jwt
+supabase functions deploy dividend-import --no-verify-jwt
+supabase functions deploy dividend-publish --no-verify-jwt
+supabase functions deploy dividend-rollback --no-verify-jwt
+supabase functions deploy dividend-admin --no-verify-jwt
+```
+*(Note: `--no-verify-jwt` lets the Edge Function handle CORS `OPTIONS` preflight cleanly; `dividend-import`, `dividend-publish`, `dividend-rollback`, and `dividend-admin` verify the Supabase Auth Bearer JWT and `dividend_admin_roles` server-side on every request.)*
+
+### Step 6: Create the First Administrator Account
+1. In **Supabase Dashboard → Authentication → Users**, click **Add User** (disable public signups in **Authentication → Providers → Email**).
+2. Copy the new user's `UUID` and run in **SQL Editor**:
+```sql
+INSERT INTO public.dividend_admin_roles (user_id, role, full_name, is_active)
+VALUES ('PASTE-USER-UUID-HERE', 'super_admin', 'Society Administrator', TRUE);
+```
+
+### Step 7: Configure Production Frontend & Deploy to GitHub Pages
+1. Edit `js/cms-config.js`:
+   - Replace `YOUR_PROJECT_REF` with your Supabase Project Reference.
+   - Replace `YOUR_SUPABASE_PUBLISHABLE_KEY` with your Supabase Publishable (`anon`) key.
+2. Commit and push `main` to GitHub.
+
+### Step 8: Live Upload, Verification & Publication
+1. Visit `https://www.wdpcs.in/admin-dividend.html` and sign in with your administrator email and password.
+2. Select Financial Year `2025–2026`, upload `Dividend.xlsx`, and verify the staged summary:
+   - Total Records: **2,403**
+   - Invalid Records: **0**
+   - Duplicate Records: **0**
+   - Total Declared Dividend: **₹35,48,356.00**
+3. Click **Confirm & Publish Dataset**.
+4. Test `https://www.wdpcs.in/dividend.html` using a known member name and membership number.
+
+---
+
+## 4. Local Development
+```powershell
+# Terminal 1: Public static site
+node server.js
+
+# Terminal 2: Local Node.js + SQLite CMS & Dividend backend
+cd cms-portal
+npm start
+```
+- Public Enquiry: `http://localhost:8080/dividend`
+- Local Admin Portal: `http://127.0.0.1:4000/admin/dividend`
+
+---
+
+## 5. Annual Dividend Upload, Rollback & Backup
+- **New Financial Year**: Click **+ New Financial Year** in the Admin Portal (`2026–2027`, etc.) and upload the new `.xlsx` file. Previous financial years remain preserved.
+- **Rollback**: In **Import History & Rollback**, click **Restore** on any `Archived` import to atomically restore that dataset via `restore_dividend_import`.
+- **Backup & Recovery**: Export a PostgreSQL backup using `supabase db dump -f backup.sql` before annual updates.
+
+---
+
+## 6. Security Policies & Troubleshooting
+- **RLS Isolation**: Direct anonymous/authenticated PostgREST queries to `dividend_records` are revoked; all enquiries must pass through `dividend-search`.
+- **No Wildcard / Bulk Search**: `dividend-search` requires both registered member name and membership number, rejects `*`, `%`, `_`, sets `Cache-Control: no-store` and `X-Robots-Tag: noindex, nofollow, noarchive`, and enforces persistent rate limiting (`25` requests / 15 min) + progressive verification challenge after `5` failed attempts.
+- **Pre-Production Advisory**: If membership numbers are publicly known or easily predictable, add registered-mobile OTP verification before production release.
+- **Troubleshooting**:
+  - *"Dividend information is currently unavailable"*: Check that `js/cms-config.js` has your real `YOUR_PROJECT_REF` and `YOUR_SUPABASE_PUBLISHABLE_KEY`, that the Supabase project is not paused, and that a dataset is published for the selected financial year.
+  - *401 / 403 in Admin Portal*: Ensure the user exists in `auth.users` AND has an active row in `public.dividend_admin_roles`.

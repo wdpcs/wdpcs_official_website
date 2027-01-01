@@ -10,6 +10,18 @@
 
   var cfg = window.WDPCS_CMS_CONFIG || {};
   var apiBase = (cfg.apiBaseUrl || '').replace(/\/+$/, '');
+  var isConfigured = Boolean(apiBase) && apiBase.indexOf('YOUR_PROJECT_REF') === -1;
+  var isSupabaseMode = cfg.mode === 'supabase';
+
+  function getApiHeaders(includeContentType) {
+    var h = {};
+    if (includeContentType) h['Content-Type'] = 'application/json';
+    if (isSupabaseMode && cfg.supabaseAnonKey && cfg.supabaseAnonKey.indexOf('YOUR_SUPABASE') === -1) {
+      h['apikey'] = cfg.supabaseAnonKey;
+      h['Authorization'] = 'Bearer ' + cfg.supabaseAnonKey;
+    }
+    return h;
+  }
 
   var form = document.getElementById('dividendSearchForm');
   var fyGroup = document.getElementById('dividendFyGroup');
@@ -157,9 +169,10 @@
   }
 
   async function loadConfig() {
-    if (!apiBase) return;
+    if (!isConfigured) return;
     try {
-      var resp = await fetch(apiBase + '/api/public/dividend/config', { cache: 'no-store' });
+      var declUrl = isSupabaseMode ? (apiBase + '/dividend-declaration') : (apiBase + '/api/public/dividend/config');
+      var resp = await fetch(declUrl, { headers: getApiHeaders(false), cache: 'no-store' });
       if (!resp.ok) return;
       var data = await resp.json();
       if (!data || !data.ok) return;
@@ -200,7 +213,7 @@
       return;
     }
 
-    if (!apiBase) {
+    if (!isConfigured) {
       showMessage('Dividend information is currently unavailable. Please contact the Society office for further details.', 'info');
       return;
     }
@@ -221,9 +234,10 @@
         payload.challengeAnswer = (challengeAnswerInput.value || '').trim();
       }
 
-      var resp = await fetch(apiBase + '/api/public/dividend/search', {
+      var searchUrl = isSupabaseMode ? (apiBase + '/dividend-search') : (apiBase + '/api/public/dividend/search');
+      var resp = await fetch(searchUrl, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: getApiHeaders(true),
         body: JSON.stringify(payload),
         cache: 'no-store'
       });

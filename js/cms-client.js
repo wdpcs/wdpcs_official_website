@@ -11,7 +11,8 @@
 
   var cfg = window.WDPCS_CMS_CONFIG || {};
   var apiBase = (cfg.apiBaseUrl || '').replace(/\/+$/, '');
-  if (!apiBase) return;
+  var isConfigured = Boolean(apiBase) && apiBase.indexOf('YOUR_PROJECT_REF') === -1;
+  var isSupabaseMode = cfg.mode === 'supabase';
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -475,39 +476,19 @@
   }
 
   function runHydration() {
-    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
-
-    fetch(apiBase + '/api/public/site-data', {
-      method: 'GET',
-      mode: 'cors',
-      signal: controller ? controller.signal : undefined
-    })
-      .then(function (resp) {
-        if (!resp.ok) throw new Error('CMS public endpoint unavailable');
-        return resp.json();
-      })
-      .then(function (data) {
-        if (!data || !data.ok) return;
-        applyGeneralContacts(data.content || {});
-        hydrateHomepageAndSanthwanam(data);
-        hydrateAboutAndGovernance(data);
-        hydrateServicesPage(data);
-        hydrateNotices(data);
-        hydrateGallery(data);
-        hydrateDownloads(data);
-        hydrateFaqs(data);
-      })
-      .catch(function () {
-        // Graceful fallback: leave existing verified static HTML intact
-      })
-      .finally(function () {
-        if (timer) clearTimeout(timer);
-      });
+    if (!isConfigured) return;
 
     var divCard = document.getElementById('dividend-home-card');
     if (divCard) {
-      fetch(apiBase + '/api/public/dividend/config', { cache: 'no-store' })
+      var divDeclUrl = isSupabaseMode
+        ? apiBase + '/dividend-declaration'
+        : apiBase + '/api/public/dividend/config';
+      var divHeaders = {};
+      if (isSupabaseMode && cfg.supabaseAnonKey && cfg.supabaseAnonKey.indexOf('YOUR_SUPABASE') === -1) {
+        divHeaders['apikey'] = cfg.supabaseAnonKey;
+        divHeaders['Authorization'] = 'Bearer ' + cfg.supabaseAnonKey;
+      }
+      fetch(divDeclUrl, { headers: divHeaders, cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
           if (!d || !d.ok || !d.homepageCard) return;
@@ -539,6 +520,38 @@
         })
         .catch(function () {});
     }
+
+    if (isSupabaseMode) return;
+
+    var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, 2500) : null;
+
+    fetch(apiBase + '/api/public/site-data', {
+      method: 'GET',
+      mode: 'cors',
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (resp) {
+        if (!resp.ok) throw new Error('CMS public endpoint unavailable');
+        return resp.json();
+      })
+      .then(function (data) {
+        if (!data || !data.ok) return;
+        applyGeneralContacts(data.content || {});
+        hydrateHomepageAndSanthwanam(data);
+        hydrateAboutAndGovernance(data);
+        hydrateServicesPage(data);
+        hydrateNotices(data);
+        hydrateGallery(data);
+        hydrateDownloads(data);
+        hydrateFaqs(data);
+      })
+      .catch(function () {
+        // Graceful fallback: leave existing verified static HTML intact
+      })
+      .finally(function () {
+        if (timer) clearTimeout(timer);
+      });
   }
 
   if (document.readyState === 'loading') {
