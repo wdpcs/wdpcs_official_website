@@ -6,9 +6,8 @@
  *   Uses local cms-portal Node.js/SQLite server at http://127.0.0.1:4000
  *
  * Production (GitHub Pages + Supabase):
- *   Replace YOUR_PROJECT_REF and YOUR_SUPABASE_PUBLISHABLE_KEY with your
- *   Supabase project's public URL ref and publishable (anon) key.
- *   NEVER place the Supabase service_role key or admin secrets in this file.
+ *   Uses Supabase Edge Functions & Auth for https://www.wdpcs.in
+ *   Only the public Project URL and Publishable key are stored here.
  */
 (function () {
   var host = window.location.hostname;
@@ -17,8 +16,8 @@
     mode: isLocal ? 'local' : 'supabase',
     apiBaseUrl: isLocal
       ? 'http://127.0.0.1:4000'
-      : 'https://YOUR_PROJECT_REF.supabase.co/functions/v1',
-    supabaseUrl: isLocal ? '' : 'https://YOUR_PROJECT_REF.supabase.co',
-    supabaseAnonKey: isLocal ? '' : 'YOUR_SUPABASE_PUBLISHABLE_KEY'
+      : 'https://kowauplqiwobwnbfymeb.supabase.co/functions/v1',
+    supabaseUrl: isLocal ? '' : 'https://kowauplqiwobwnbfymeb.supabase.co',
+    supabaseAnonKey: isLocal ? '' : 'sb_publishable_ov2IM6ACsTUV2ieyaMs7DA_Cq0K5HMz'
   };
 })();

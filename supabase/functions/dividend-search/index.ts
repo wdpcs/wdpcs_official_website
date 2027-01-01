@@ -142,12 +142,22 @@ Deno.serve(async (req: Request) => {
     const normName = normalizeMemberName(body.memberName || '');
     const normNumber = normalizeMemberNumber(body.memberNumber || '');
 
-    // Reject wildcard / bulk / unrestricted queries; require both registered name and membership number
-    if (!normName || !normNumber || /[*%_]/.test(normName) || /[*%_]/.test(normNumber)) {
+    // Reject wildcard characters; allow name, member number, last 4 digits, or both
+    if ((!normName && !normNumber) || /[*%_]/.test(normName) || /[*%_]/.test(normNumber)) {
       return new Response(
         JSON.stringify({
           ok: false,
-          error: 'Please enter both your registered member name and membership number.'
+          error: 'Please enter your member name, membership number, or last 4 digits of your membership number.'
+        }),
+        { status: 400, headers: secHeaders }
+      );
+    }
+
+    if (normName && !normNumber && normName.length < 2) {
+      return new Response(
+        JSON.stringify({
+          ok: false,
+          error: 'Please enter at least 2 characters of the member name, or enter your membership number.'
         }),
         { status: 400, headers: secHeaders }
       );
@@ -185,17 +195,33 @@ Deno.serve(async (req: Request) => {
       .eq('id', decl.active_import_id)
       .maybeSingle();
 
-    const { data: record, error: recErr } = await supabase
+    const isLast4 = /^\d{4}$/.test(normNumber);
+    let recQuery = supabase
       .from('dividend_records')
       .select('member_name, member_number, address, dividend_amount')
-      .eq('import_id', decl.active_import_id)
-      .eq('normalised_member_name', normName)
-      .eq('member_number', normNumber)
-      .maybeSingle();
+      .eq('import_id', decl.active_import_id);
 
+    if (normName && normNumber) {
+      recQuery = recQuery.ilike('normalised_member_name', `%${normName}%`);
+      if (isLast4) {
+        recQuery = recQuery.or(`member_number.eq.${normNumber},member_number.ilike.%${normNumber}`);
+      } else {
+        recQuery = recQuery.eq('member_number', normNumber);
+      }
+    } else if (normNumber) {
+      if (isLast4) {
+        recQuery = recQuery.or(`member_number.eq.${normNumber},member_number.ilike.%${normNumber}`);
+      } else {
+        recQuery = recQuery.eq('member_number', normNumber);
+      }
+    } else {
+      recQuery = recQuery.ilike('normalised_member_name', `%${normName}%`);
+    }
+
+    const { data: matches, error: recErr } = await recQuery.order('id', { ascending: true });
     if (recErr) throw recErr;
 
-    if (!record) {
+    if (!matches || matches.length === 0) {
       await supabase.from('dividend_rate_limits').upsert({
         ip_hash: ipHash,
         window_start: windowStartIso,
@@ -222,17 +248,29 @@ Deno.serve(async (req: Request) => {
       updated_at: new Date().toISOString()
     });
 
+    const lastUpdated = (imp && imp.published_at) || decl.updated_at || null;
+    const formatRow = (r: { member_name: string; member_number: string; address: string; dividend_amount: number }) => ({
+      memberName: r.member_name,
+      memberNumber: r.member_number,
+      address: r.address || '',
+      financialYear: decl.financial_year,
+      declaredDividendAmount: Number(r.dividend_amount).toFixed(2),
+      lastUpdated
+    });
+
+    if (matches.length === 1) {
+      return new Response(
+        JSON.stringify({ ok: true, result: formatRow(matches[0]) }),
+        { status: 200, headers: secHeaders }
+      );
+    }
+
     return new Response(
       JSON.stringify({
         ok: true,
-        result: {
-          memberName: record.member_name,
-          memberNumber: record.member_number,
-          address: record.address || '',
-          financialYear: decl.financial_year,
-          declaredDividendAmount: Number(record.dividend_amount).toFixed(2),
-          lastUpdated: (imp && imp.published_at) || decl.updated_at || null
-        }
+        multiple: true,
+        truncated: false,
+        matches: matches.map(formatRow)
       }),
       { status: 200, headers: secHeaders }
     );
