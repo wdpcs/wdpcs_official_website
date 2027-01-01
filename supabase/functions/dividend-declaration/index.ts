@@ -64,7 +64,8 @@ Deno.serve(async (req: Request) => {
         }
       }
     );
-  } catch (_) {
+  } catch (err) {
+    console.error('[dividend-declaration]', err);
     return new Response(
       JSON.stringify({ ok: false, error: 'Unable to load dividend declaration configuration.' }),
       { status: 500, headers: { ...cors, 'Content-Type': 'application/json' } }

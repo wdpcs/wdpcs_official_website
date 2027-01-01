@@ -1,4 +1,4 @@
-import { createClient, SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
+import { createClient, SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 export function getServiceClient(): SupabaseClient {
   const url = Deno.env.get('SUPABASE_URL') || '';
