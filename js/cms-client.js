@@ -504,6 +504,41 @@
       .finally(function () {
         if (timer) clearTimeout(timer);
       });
+
+    var divCard = document.getElementById('dividend-home-card');
+    if (divCard) {
+      fetch(apiBase + '/api/public/dividend/config', { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d || !d.ok || !d.homepageCard) return;
+          if (!d.homepageCard.enabled) {
+            divCard.style.display = 'none';
+            return;
+          }
+          divCard.style.display = '';
+          var hc = d.homepageCard;
+          var fyEl = document.getElementById('dividendHomeFy');
+          var titleEl = document.getElementById('dividend-home-heading');
+          var descEl = document.getElementById('dividendHomeDesc');
+          var distEl = document.getElementById('dividendHomeDistDate');
+          var pctEl = document.getElementById('dividendHomePct');
+          if (fyEl && hc.financialYear) fyEl.textContent = 'Financial Year: ' + hc.financialYear;
+          if (titleEl && hc.title) titleEl.textContent = hc.title;
+          if (descEl && hc.description) descEl.textContent = hc.description;
+          if (distEl && hc.distributionStartDate) {
+            distEl.innerHTML = '<strong>Distribution commencement date:</strong> ' + esc(formatDateDisplay(hc.distributionStartDate));
+          }
+          if (pctEl) {
+            if (hc.dividendPercentage) {
+              pctEl.textContent = 'Declared Rate: ' + hc.dividendPercentage;
+              pctEl.style.display = 'inline-flex';
+            } else {
+              pctEl.style.display = 'none';
+            }
+          }
+        })
+        .catch(function () {});
+    }
   }
 
   if (document.readyState === 'loading') {

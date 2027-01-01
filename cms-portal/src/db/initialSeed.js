@@ -21,6 +21,9 @@ const PERMISSIONS = [
   { code: 'faqs:publish', module: 'FAQs', description: 'Publish or approve FAQs' },
   { code: 'santhwanam:manage', module: 'Santhwanam', description: 'Edit Santhwanam welfare scheme content' },
   { code: 'santhwanam:publish', module: 'Santhwanam', description: 'Publish or approve Santhwanam content' },
+  { code: 'dividend:view', module: 'Dividend Management', description: 'View dividend declarations, import history, and audit trail' },
+  { code: 'dividend:manage', module: 'Dividend Management', description: 'Upload Excel files, manage declarations, and stage dividend imports' },
+  { code: 'dividend:publish', module: 'Dividend Management', description: 'Publish, unpublish, archive, and rollback dividend datasets' },
   { code: 'users:view', module: 'Users & Roles', description: 'View admin accounts and role definitions' },
   { code: 'users:manage', module: 'Users & Roles', description: 'Create, edit, deactivate, reset admin accounts' },
   { code: 'roles:manage', module: 'Users & Roles', description: 'Modify role permission assignments' },
@@ -44,6 +47,7 @@ const ROLE_DEFINITIONS = [
       'financial:view', 'notices:manage', 'notices:publish',
       'gallery:manage', 'gallery:publish', 'downloads:manage', 'downloads:publish',
       'faqs:manage', 'faqs:publish', 'santhwanam:manage', 'santhwanam:publish',
+      'dividend:view',
       'audit:view'
     ]
   },
@@ -53,6 +57,7 @@ const ROLE_DEFINITIONS = [
     description: 'Manages deposit schemes, loan products, and interest rate updates with historical audit retention.',
     permissions: [
       'dashboard:view', 'content:view', 'financial:view', 'financial:edit', 'financial:publish',
+      'dividend:view', 'dividend:manage', 'dividend:publish',
       'downloads:manage', 'audit:view'
     ]
   },
@@ -61,7 +66,7 @@ const ROLE_DEFINITIONS = [
     name: 'Viewer',
     description: 'Read-only access to view published/draft previews, interest rate history, and activity logs without making changes.',
     permissions: [
-      'dashboard:view', 'content:view', 'financial:view', 'audit:view'
+      'dashboard:view', 'content:view', 'financial:view', 'dividend:view', 'audit:view'
     ]
   }
 ];
@@ -647,6 +652,22 @@ function seedBaseData(db, options = {}) {
   for (const s of santhSections) {
     const json = JSON.stringify(s.payload);
     insertSanth.run(s.section_key, s.section_title, json, json);
+  }
+
+  // 10. Seed Default Dividend Declaration (2025-2026, zero member records)
+  const divCount = db.prepare(`SELECT COUNT(*) AS cnt FROM dividend_declarations`).get().cnt;
+  if (divCount === 0) {
+    db.prepare(`
+      INSERT INTO dividend_declarations
+        (financial_year, declaration_date, distribution_start_date, dividend_percentage, announcement_title, announcement_description, publication_status, homepage_card_enabled, public_enquiry_enabled, active_import_id)
+      VALUES (?, ?, ?, NULL, ?, ?, 'Published', 1, 1, NULL)
+    `).run(
+      '2025–2026',
+      '2026-12-11',
+      '2026-12-15',
+      'Dividend Declaration',
+      'The Wayanad District Police Co-operative Society has declared the dividend for the financial year 2025–2026. Members can check their individual dividend details through our online enquiry facility.'
+    );
   }
 
   return createdAdminInfo;

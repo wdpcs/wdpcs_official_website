@@ -27,6 +27,13 @@ const SITE_SEARCH_INDEX = [
     keywords: "services products overview financial credit deposits loans schemes"
   },
   {
+    title: "Dividend Information Centre (Member Dividend Enquiry)",
+    category: "Member Services",
+    url: "dividend.html",
+    description: "Check your declared dividend details for the selected financial year using your registered member name and membership number.",
+    keywords: "dividend declaration enquiry check dividend information centre financial year 2025 2026"
+  },
+  {
     title: "Downloads & Application Forms Library",
     category: "Main Pages",
     url: "downloads.html",

@@ -8,6 +8,7 @@ const REQUIRED_PAGES = [
   'about.html',
   'services.html',
   'santhwanam.html',
+  'dividend.html',
   'downloads.html',
   'gallery.html',
   'rooms-dormitories.html',
@@ -31,6 +32,7 @@ const REQUIRED_CSS = [
 const REQUIRED_JS = [
   'js/main.js',
   'js/santhwanam-config.js',
+  'js/dividend.js',
   'js/downloads.js',
   'js/gallery.js',
   'js/contact.js',

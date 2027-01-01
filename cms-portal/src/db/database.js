@@ -389,7 +389,96 @@ function initSchema(db) {
       updated_by INTEGER REFERENCES admin_users(id),
       updated_at TEXT NOT NULL DEFAULT (datetime('now'))
     );
+
+    -- 15. Dividend Declarations (per Financial Year)
+    CREATE TABLE IF NOT EXISTS dividend_declarations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      financial_year TEXT NOT NULL UNIQUE,
+      declaration_date TEXT NOT NULL DEFAULT '',
+      distribution_start_date TEXT NOT NULL DEFAULT '',
+      dividend_percentage TEXT DEFAULT NULL,
+      announcement_title TEXT NOT NULL DEFAULT 'Dividend Declaration',
+      announcement_description TEXT NOT NULL DEFAULT '',
+      publication_status TEXT NOT NULL DEFAULT 'Draft' CHECK (publication_status IN ('Draft', 'Published', 'Archived')),
+      homepage_card_enabled INTEGER NOT NULL DEFAULT 1,
+      public_enquiry_enabled INTEGER NOT NULL DEFAULT 1,
+      active_import_id INTEGER DEFAULT NULL,
+      updated_by INTEGER REFERENCES admin_users(id),
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+    );
+
+    -- 16. Dividend Imports (Staged & Published Excel Datasets)
+    CREATE TABLE IF NOT EXISTS dividend_imports (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      declaration_id INTEGER NOT NULL REFERENCES dividend_declarations(id) ON DELETE CASCADE,
+      file_name TEXT NOT NULL,
+      total_records INTEGER NOT NULL DEFAULT 0,
+      valid_records INTEGER NOT NULL DEFAULT 0,
+      invalid_records INTEGER NOT NULL DEFAULT 0,
+      duplicate_records INTEGER NOT NULL DEFAULT 0,
+      total_dividend_amount_paise INTEGER NOT NULL DEFAULT 0,
+      total_dividend_amount TEXT NOT NULL DEFAULT '0.00',
+      import_status TEXT NOT NULL DEFAULT 'Staged' CHECK (import_status IN ('Staged', 'Published', 'Archived', 'Failed')),
+      validation_summary_json TEXT NOT NULL DEFAULT '{}',
+      staged_records_json TEXT DEFAULT NULL,
+      uploaded_by INTEGER REFERENCES admin_users(id),
+      uploaded_at TEXT NOT NULL DEFAULT (datetime('now')),
+      published_at TEXT DEFAULT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_dividend_imports_decl ON dividend_imports(declaration_id, id DESC);
+
+    -- 17. Dividend Records (Strictly confidential, never exposed in bulk)
+    CREATE TABLE IF NOT EXISTS dividend_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      import_id INTEGER NOT NULL REFERENCES dividend_imports(id) ON DELETE CASCADE,
+      member_number TEXT NOT NULL,
+      member_name TEXT NOT NULL,
+      normalised_member_name TEXT NOT NULL,
+      address TEXT NOT NULL DEFAULT '',
+      dividend_amount_paise INTEGER NOT NULL DEFAULT 0,
+      dividend_amount TEXT NOT NULL DEFAULT '0.00',
+      created_at TEXT NOT NULL DEFAULT (datetime('now')),
+      updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+      UNIQUE (import_id, member_number)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_dividend_records_lookup
+      ON dividend_records(import_id, normalised_member_name, member_number);
+
+    -- 18. Dividend Audit Logs (Immutable)
+    CREATE TABLE IF NOT EXISTS dividend_audit_logs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      administrator_id INTEGER REFERENCES admin_users(id) ON DELETE SET NULL,
+      administrator_name TEXT NOT NULL DEFAULT 'system',
+      action TEXT NOT NULL,
+      import_id INTEGER REFERENCES dividend_imports(id) ON DELETE SET NULL,
+      declaration_id INTEGER REFERENCES dividend_declarations(id) ON DELETE SET NULL,
+      action_timestamp TEXT NOT NULL DEFAULT (datetime('now')),
+      action_details TEXT NOT NULL DEFAULT '{}'
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_dividend_audit_ts ON dividend_audit_logs(action_timestamp DESC);
+
+    CREATE TRIGGER IF NOT EXISTS prevent_dividend_audit_update
+    BEFORE UPDATE ON dividend_audit_logs
+    BEGIN
+      SELECT RAISE(ABORT, 'Dividend audit logs are immutable and cannot be modified');
+    END;
+
+    CREATE TRIGGER IF NOT EXISTS prevent_dividend_audit_delete
+    BEFORE DELETE ON dividend_audit_logs
+    BEGIN
+      SELECT RAISE(ABORT, 'Dividend audit logs are immutable and cannot be deleted');
+    END;
   `);
+
+  // Safe migration for existing databases missing dividend_records.address
+  const cols = db.prepare(`PRAGMA table_info(dividend_records)`).all();
+  if (!cols.some(c => c.name === 'address')) {
+    db.exec(`ALTER TABLE dividend_records ADD COLUMN address TEXT NOT NULL DEFAULT ''`);
+  }
 }
 
 module.exports = {

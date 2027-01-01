@@ -19,6 +19,7 @@ window.AdminApp = (() => {
     deposits: 'Deposit Information',
     loans: 'Loan Information',
     rates: 'Interest Rate Management',
+    dividend: 'Dividend Management',
     notices: 'Notices & Circulars',
     gallery: 'Gallery Management',
     faqs: 'FAQ Management',
@@ -382,6 +383,9 @@ window.AdminApp = (() => {
       if (['general', 'homepage', 'deposits', 'loans', 'rates', 'santhwanam', 'faqs'].includes(moduleKey)) {
         return await window.AdminModulesContent.render(moduleKey, mount);
       }
+      if (moduleKey === 'dividend') {
+        return await window.AdminModulesDividend.render(moduleKey, mount);
+      }
       if (['notices', 'gallery', 'downloads'].includes(moduleKey)) {
         return await window.AdminModulesMedia.render(moduleKey, mount);
       }
@@ -451,7 +455,10 @@ window.AdminApp = (() => {
       }
     }, 30000);
 
-    await navigateTo('dashboard');
+    const initialModule = window.location.pathname === '/admin/dividend'
+      ? 'dividend'
+      : (new URLSearchParams(window.location.search).get('module') || 'dashboard');
+    await navigateTo(MODULE_NAMES[initialModule] ? initialModule : 'dashboard');
   }
 
   document.addEventListener('DOMContentLoaded', boot);

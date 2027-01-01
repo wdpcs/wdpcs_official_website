@@ -2657,5 +2657,329 @@
   line-height: 1.5;
 }
 
+/* ==========================================================================
+   DIVIDEND DECLARATION CARD (HOMEPAGE) & DIVIDEND INFORMATION CENTRE
+   ========================================================================== */
+.dividend-home-card {
+  margin-top: var(--space-8);
+  background: linear-gradient(135deg, #ffffff 0%, #f0f5fc 60%, #f1faf5 100%);
+  border: 1px solid var(--color-neutral-200);
+  border-left: 5px solid var(--color-primary-800);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-sm);
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: var(--space-8);
+  align-items: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dividend-home-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.dividend-home-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.dividend-home-fy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-primary-100);
+  color: var(--color-primary-900);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.dividend-home-title {
+  font-size: var(--text-2xl);
+  color: var(--color-primary-950);
+  margin: 0 0 var(--space-3) 0;
+}
+
+.dividend-home-desc {
+  color: var(--color-neutral-700);
+  line-height: var(--leading-relaxed);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.dividend-home-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-neutral-800);
+  margin-bottom: var(--space-3);
+}
+
+.dividend-home-disclaimer {
+  font-size: var(--text-xs);
+  color: var(--color-neutral-600);
+  margin: 0;
+}
+
+.dividend-home-actions {
+  background: var(--color-white);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dividend-home-actions .btn {
+  min-height: 46px;
+  width: 100%;
+  justify-content: center;
+}
+
+/* Dividend Information Centre (dividend.html) */
+.dividend-enquiry-shell {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.dividend-form-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-sm);
+}
+
+.dividend-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-5);
+}
+
+.dividend-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dividend-form-group.full {
+  grid-column: 1 / -1;
+}
+
+.dividend-form-group label {
+  font-weight: 600;
+  font-size: var(--text-sm);
+  color: var(--color-primary-950);
+}
+
+.dividend-input {
+  min-height: 48px;
+  padding: 10px 14px;
+  font-size: var(--text-base);
+  border: 1.5px solid var(--color-neutral-300);
+  border-radius: var(--radius-md);
+  color: var(--color-neutral-900);
+  background: var(--color-white);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dividend-input:focus {
+  outline: none;
+  border-color: var(--color-primary-700);
+  box-shadow: 0 0 0 3px rgba(29, 66, 123, 0.14);
+}
+
+.dividend-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.dividend-form-actions .btn {
+  min-height: 48px;
+}
+
+.dividend-result-card {
+  background: linear-gradient(135deg, #ffffff 0%, #f1faf5 100%);
+  border: 1.5px solid var(--color-accent-green-600);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  box-shadow: var(--shadow-md);
+}
+
+.dividend-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-neutral-200);
+}
+
+.dividend-amount-box {
+  background: var(--color-accent-green-900);
+  color: var(--color-white);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-6);
+  text-align: right;
+  min-width: 220px;
+}
+
+.dividend-amount-label {
+  display: block;
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.9;
+  margin-bottom: 4px;
+}
+
+.dividend-amount-value {
+  font-family: var(--font-heading);
+  font-size: var(--text-3xl);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.dividend-result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-5) 0;
+}
+
+.dividend-result-field-label {
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-neutral-500);
+  font-weight: 600;
+}
+
+.dividend-result-field-value {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-primary-950);
+  margin-top: 2px;
+}
+
+.dividend-disclaimer-box {
+  background: var(--color-neutral-50);
+  border: 1px solid var(--color-neutral-200);
+  border-left: 4px solid var(--color-gold-600);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dividend-disclaimer-box p {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-neutral-800);
+}
+
+.dividend-alert {
+  border-radius: var(--radius-lg);
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+.dividend-alert.error {
+  background: var(--color-error-bg);
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.dividend-alert.info {
+  background: var(--color-info-bg);
+  border: 1px solid #bae6fd;
+  color: #075985;
+}
+
+.dividend-matches-card {
+  background: var(--color-white);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+}
+
+.dividend-matches-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dividend-match-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-neutral-200);
+  border-radius: var(--radius-lg);
+  background: var(--color-neutral-50);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dividend-match-item:hover {
+  border-color: var(--color-primary-500);
+  background: var(--color-primary-50);
+}
+
+.dividend-match-name {
+  font-weight: 700;
+  font-size: var(--text-base);
+  color: var(--color-primary-950);
+}
+
+.dividend-match-address {
+  font-size: var(--text-sm);
+  color: var(--color-neutral-600);
+  margin-top: 2px;
+}
+
+.dividend-match-item .btn {
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 860px) {
+  .dividend-match-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dividend-match-item .btn {
+    width: 100%;
+  }
+  .dividend-home-card {
+    grid-template-columns: 1fr;
+    padding: var(--space-6);
+  }
+  .dividend-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .dividend-amount-box {
+    width: 100%;
+    text-align: left;
+  }
+}
+
 
 

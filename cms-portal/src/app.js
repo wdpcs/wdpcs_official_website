@@ -15,6 +15,8 @@ const { createContentRouter } = require('./routes/contentRoutes');
 const { createFinancialRouter } = require('./routes/financialRoutes');
 const { createMediaRouter } = require('./routes/mediaRoutes');
 const { createPublicRouter } = require('./routes/publicRoutes');
+const { createDividendAdminRouter } = require('./routes/dividendAdminRoutes');
+const { createDividendPublicRouter } = require('./routes/dividendPublicRoutes');
 
 function createCmsApp(options = {}) {
   const customDb = options.db || null;
@@ -57,7 +59,7 @@ function createCmsApp(options = {}) {
     if (origin && (allowedOrigins.has(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin))) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+      res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
       res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     }
     if (req.method === 'OPTIONS') {
@@ -87,8 +89,9 @@ function createCmsApp(options = {}) {
     }
   }));
 
-  // Public Read-Only API
+  // Public Read-Only & Verified Enquiry API
   const publicLimiter = createRateLimiter({ windowMs: 60 * 1000, max: 120, keyPrefix: 'public' });
+  app.use('/api/public/dividend', applyPublicCors, createDividendPublicRouter({ getDb: dbProvider }));
   app.use('/api/public', applyPublicCors, publicLimiter, createPublicRouter({ getDb: dbProvider }));
 
   // Admin Auth & Middleware
@@ -106,6 +109,7 @@ function createCmsApp(options = {}) {
   app.use('/api/admin', createAdminCoreRouter({ getDb: dbProvider, requireAuth, requirePermission, verifyCsrf }));
   app.use('/api/admin', createContentRouter({ getDb: dbProvider, requireAuth, requirePermission, verifyCsrf }));
   app.use('/api/admin/financial', createFinancialRouter({ getDb: dbProvider, requireAuth, requirePermission, verifyCsrf }));
+  app.use('/api/admin/dividend', createDividendAdminRouter({ getDb: dbProvider, requireAuth, requirePermission, verifyCsrf }));
   app.use('/api/admin', createMediaRouter({ getDb: dbProvider, requireAuth, requirePermission, verifyCsrf }));
 
   // Serve Admin Portal UI (completely separate from public website)
@@ -127,6 +131,10 @@ function createCmsApp(options = {}) {
   });
 
   app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(portalPublicDir, 'dashboard.html'));
+  });
+
+  app.get('/admin/dividend', (req, res) => {
     res.sendFile(path.join(portalPublicDir, 'dashboard.html'));
   });
 
