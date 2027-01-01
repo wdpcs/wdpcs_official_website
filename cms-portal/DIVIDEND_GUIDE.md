@@ -23,7 +23,7 @@
 
 ### Step 1: Create Supabase Project
 1. Sign in to https://supabase.com/dashboard and create a new project in your preferred region (e.g. Mumbai `ap-south-1`).
-2. Note your **Project Reference (`YOUR_PROJECT_REF`)**, **Project URL**, and **Publishable (anon) key** from **Project Settings → API**. Never expose the `service_role` key in frontend code.
+2. Note your **Project Reference (`YOUR_PROJECT_REF`)**, **[Project URL]**, and **Publishable (anon) key** from **Project Settings → API**. Never expose the `service_role` key in frontend code.
 
 ### Step 2: Install Supabase CLI & Link Project
 ```powershell
@@ -42,7 +42,7 @@ Verify in the Supabase SQL Editor that `dividend_declarations`, `dividend_import
 ```powershell
 supabase secrets set DIVIDEND_CHALLENGE_SECRET="replace-with-random-64-char-hex-secret"
 ```
-(`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are injected automatically into Edge Functions by Supabase.)
+(`(https://kowauplqiwobwnbfymeb.supabase.co)` and `sb_publishable_ov2IM6ACsTUV2ieyaMs7DA_Cq0K5HMzKEY` are injected automatically into Edge Functions by Supabase.)
 
 ### Step 5: Deploy Edge Functions
 ```powershell
